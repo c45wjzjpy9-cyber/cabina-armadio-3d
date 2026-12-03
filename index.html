@@ -11,12 +11,12 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 #c{display:block;width:100%;height:100%;touch-action:none}
 #ui{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 button{background:var(--btn);color:var(--fg);border:1px solid #8885;border-radius:20px;padding:10px 16px;font-size:14px}
-#t{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:14px;font-size:13px;opacity:.75}
+#t{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:14px;right:14px;font-size:13px;opacity:.75}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="t">Trascina per ruotare · pizzica o scorri per lo zoom</div>
+<div id="t">Trascina per ruotare · pizzica o scorri per lo zoom · tocca il divano per aprirlo/chiuderlo</div>
 <div id="ui"><button id="b1">Pareti trasparenti</button><button id="b2">Vista dall’alto</button><button id="b3">Vista d’insieme</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -76,9 +76,19 @@ poly([at(-40,h),at(40,h),at(40,-h),at(-40,-h)],210,H,M.div);
 poly([at(40,h),Lp[2],Rp[2],at(40,-h)],0,H,M.div);
 poly([Lp[2],Lp[3],Rp[3],Rp[2]],0,H,M.div);
 poly([at(-40,2),at(40,2),at(40,-2),at(-40,-2)],0,210,M.oak); // porta 80 x 210
-// divano 160 x 80 x 85
-box(338.5,85,0,418.5,245,20,M.sbase);box(338.5,85,20,418.5,97,60,M.sage);box(338.5,233,20,418.5,245,60,M.sage);
-box(406.5,97,20,418.5,233,85,M.sage);box(338.5,97,20,406.5,233,45,M.sage);
+// divano letto 160 x 80 x 85 (aperto: 195 cm dalla parete)
+const sofaMeshes=[];
+function sofaPart(x0,y0,z0,x1,y1,z1,m){const o=box(x0,y0,z0,x1,y1,z1,m);sofaMeshes.push(o);return o}
+function stretchPart(x0,y0,z0,x1,y1,z1,m,pivot){const g=new THREE.Group();g.position.x=pivot*S;sc.add(g);const prev=cur;cur=g;const o=box(x0,y0,z0,x1,y1,z1,m);o.position.x-=pivot*S;cur=prev;sofaMeshes.push(o);return g}
+sofaPart(338.5,85,0,418.5,245,14,M.sbase);
+const slab=stretchPart(338.5,85,14,418.5,245,20,M.sbase,418.5);
+sofaPart(338.5,85,20,418.5,97,60,M.sage);sofaPart(338.5,233,20,418.5,245,60,M.sage);
+sofaPart(406.5,97,20,418.5,233,85,M.sage);
+const seat=stretchPart(338.5,97,20,406.5,233,45,M.sage,406.5);
+const legs=[sofaPart(338.5,99,0,341.5,102,14,M.dark),sofaPart(338.5,228,0,341.5,231,14,M.dark)];
+let bedT=0,bedTarget=0;
+function applyBed(){const s1=1+1.4375*bedT;slab.scale.x=s1;seat.scale.x=1+1.6912*bedT;const xf=418.5-80*s1;legs.forEach(l=>{l.position.x=(xf+2)*S})}
+function toggleBed(){bedTarget=bedTarget?0:1}
 // armadio angolare (forma della pianta, 240 cm)
 poly([[298.5,375],[418.5,375],[418.5,255],[358.5,255],[298.5,315]],0,240,M.beige);
 const dM=mat(0xe2dacc),A0=[298.5,315],Q=(s,t)=>[A0[0]+0.70710678*s-0.70710678*t,A0[1]-0.70710678*s-0.70710678*t];
@@ -156,12 +166,18 @@ cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.
  pt.set(e.pointerId,[e.clientX,e.clientY]);
  if(pt.size==2){const a=[...pt.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)rd=Math.min(18,Math.max(2,rd*pd/d));pd=d}else pd=0;upd()});
 cv.addEventListener('wheel',e=>{e.preventDefault();rd=Math.min(18,Math.max(2,rd*(1+e.deltaY*.001)));upd()},{passive:false});
+// tap sul divano: apre/chiude il letto
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let dp=null,multi=false;
+cv.addEventListener('pointerdown',e=>{multi=pt.size>1;dp=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',e=>{if(!dp)return;const moved=Math.hypot(e.clientX-dp[0],e.clientY-dp[1]);dp=null;if(moved>6||multi)return;
+ const r=cv.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+ ray.setFromCamera(mouse,cam);if(ray.intersectObjects(sofaMeshes,false).length)toggleBed()});
 let solid=true;
 b1.onclick=()=>{solid=!solid;M.wall.opacity=solid?1:.2;M.wall.transparent=!solid;M.wall.depthWrite=solid;M.wall.needsUpdate=true;b1.textContent=solid?'Pareti trasparenti':'Pareti piene'};
 b2.onclick=()=>{ph=.12;th=0;rd=8;upd()};b3.onclick=()=>{ph=.95;th=-.55;rd=9.5;upd()};
 function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',rs);rs();upd();
-(function loop(){R.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#eceae6');R.render(sc,cam);requestAnimationFrame(loop)})();
+addEventListener('resize',rs);rs();upd();applyBed();
+(function loop(){bedT+=(bedTarget-bedT)*.12;if(Math.abs(bedTarget-bedT)<.002)bedT=bedTarget;applyBed();R.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#eceae6');R.render(sc,cam);requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
