@@ -17,7 +17,7 @@ button{background:var(--btn);color:var(--fg);border:1px solid #8885;border-radiu
 <body>
 <canvas id="c"></canvas>
 <div id="t">Trascina per ruotare · pizzica o scorri per lo zoom</div>
-<div id="ui"><button id="b1">Pareti piene</button><button id="b2">Vista dall’alto</button><button id="b3">Vista d’insieme</button></div>
+<div id="ui"><button id="b1">Pareti trasparenti</button><button id="b2">Vista dall’alto</button><button id="b3">Vista d’insieme</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const S=0.01, cv=document.getElementById('c');
@@ -27,7 +27,7 @@ const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,0.1,60);
 sc.add(new THREE.HemisphereLight(0xffffff,0xb8aa98,0.95));
 const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(3,8,2);sc.add(dl);
 const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
-const M={wall:mat(0xfafafa,{transparent:true,opacity:.2,depthWrite:false}),floor:mat(0xd4b68c),div:mat(0xfafafa),oak:mat(0xc4a073),dark:mat(0x3e3e42),
+const M={wall:mat(0xffffff,{side:THREE.DoubleSide}),floor:mat(0xd4b68c),div:mat(0xfafafa),oak:mat(0xc4a073),dark:mat(0x3e3e42),
 beige:mat(0xd6cdbe),sage:mat(0x7a826c),sbase:mat(0x464648),glass:mat(0xafcde4,{transparent:true,opacity:.35}),frame:mat(0xfafafa),
 wood:mat(0xdeb887),white:mat(0xf2f2f0),chrome:mat(0xaaaab0,{metalness:.6,roughness:.3})};
 const cl=[0xc4bEb4,0x787d69,0xa87850,0xdcd7cd,0x5f5f64,0x968c7d].map(c=>mat(c));
@@ -102,7 +102,7 @@ cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.
  pt.set(e.pointerId,[e.clientX,e.clientY]);
  if(pt.size==2){const a=[...pt.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)rd=Math.min(18,Math.max(2,rd*pd/d));pd=d}else pd=0;upd()});
 cv.addEventListener('wheel',e=>{e.preventDefault();rd=Math.min(18,Math.max(2,rd*(1+e.deltaY*.001)));upd()},{passive:false});
-let solid=false;
+let solid=true;
 b1.onclick=()=>{solid=!solid;M.wall.opacity=solid?1:.2;M.wall.transparent=!solid;M.wall.depthWrite=solid;M.wall.needsUpdate=true;b1.textContent=solid?'Pareti trasparenti':'Pareti piene'};
 b2.onclick=()=>{ph=.12;th=0;rd=8;upd()};b3.onclick=()=>{ph=.95;th=-.55;rd=9.5;upd()};
 function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
