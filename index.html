@@ -30,8 +30,6 @@ const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness
 const M={wall:mat(0xffffff,{side:THREE.DoubleSide}),floor:mat(0xd4b68c),div:mat(0xfafafa),oak:mat(0xc4a073),dark:mat(0x3e3e42),
 beige:mat(0xd6cdbe),sage:mat(0x7a826c),sbase:mat(0x464648),glass:mat(0xafcde4,{transparent:true,opacity:.35}),frame:mat(0xfafafa),
 wood:mat(0xdeb887),white:mat(0xf2f2f0),chrome:mat(0xaaaab0,{metalness:.6,roughness:.3})};
-const cl=[0xc4bEb4,0x787d69,0xa87850,0xdcd7cd,0x5f5f64,0x968c7d].map(c=>mat(c));
-const fd=[0xcdbea5,0x465f82,0xe1dfd7,0x3c4656].map(c=>mat(c));
 const walls=[];let cur=sc;
 function box(x0,y0,z0,x1,y1,z1,m,w){
  const g=new THREE.BoxGeometry((x1-x0)*S,(z1-z0)*S,(y1-y0)*S);
@@ -64,7 +62,15 @@ of.push([nr[2][0]*h,nr[2][1]*h]);
 const Lp=P.map((p,i)=>[p[0]+of[i][0],p[1]+of[i][1]]),Rp=P.map((p,i)=>[p[0]-of[i][0],p[1]-of[i][1]]);
 const u=dr[1],n=nr[1],Mid=[(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2];
 const at=(s,t)=>[Mid[0]+u[0]*s+n[0]*t,Mid[1]+u[1]*s+n[1]*t];
-poly([Lp[0],Lp[1],Rp[1],Rp[0]],0,H,M.div);
+// tratto verticale (lato finestra) con porta a 2 ante di design
+box(67.5,365,0,79.5,375,H,M.div);box(67.5,295,0,79.5,305,H,M.div);box(67.5,305,210,79.5,365,H,M.div);
+const brass=mat(0xb8955a,{metalness:.8,roughness:.3}),rib=mat(0xa5805a);
+box(72,305.5,0,75,335,208,M.oak);box(72,335.5,0,75,364.5,208,M.oak);
+for(let y=308;y<333;y+=3){box(71.2,y,6,72,y+1.8,202,rib);box(75,y,6,75.8,y+1.8,202,rib)}
+for(let y=338;y<363;y+=3){box(71.2,y,6,72,y+1.8,202,rib);box(75,y,6,75.8,y+1.8,202,rib)}
+box(71.5,305,0,75.5,306,210,M.dark);box(71.5,364,0,75.5,365,210,M.dark);box(71.5,334.8,0,75.5,336.2,210,M.dark);box(71.5,305,208,75.5,365,210.5,M.dark);
+box(69.5,330.5,80,71.2,331.8,130,brass);box(69.5,339.2,80,71.2,340.5,130,brass);
+box(75.8,330.5,80,77.5,331.8,130,brass);box(75.8,339.2,80,77.5,340.5,130,brass);
 poly([Lp[1],at(-40,h),at(-40,-h),Rp[1]],0,H,M.div);
 poly([at(-40,h),at(40,h),at(40,-h),at(-40,-h)],210,H,M.div);
 poly([at(40,h),Lp[2],Rp[2],at(40,-h)],0,H,M.div);
@@ -79,22 +85,9 @@ const dM=mat(0xe2dacc),A0=[298.5,315],Q=(s,t)=>[A0[0]+0.70710678*s-0.70710678*t,
 poly([Q(0,0),Q(41.4,0),Q(41.4,1.8),Q(0,1.8)],10,240,dM);
 poly([Q(41.4,0),Q(43.45,0),Q(43.45,1.8),Q(41.4,1.8)],15,225,M.dark);
 poly([Q(43.45,0),Q(84.85,0),Q(84.85,1.8),Q(43.45,1.8)],10,240,dM);
-// scaffali di design (lato destro)
-function shelves(w,a0,a1){
- const st=(a1-a0)/3;
- const P=(p0,p1,d0,d1,z0,z1,m)=>w==='L'?box(d0,p0,z0,d1,p1,z1,m):box(p0,d0,z0,p1,d1,z1,m);
- P(a0,a1,0,2,0,240,M.wood);
- for(let b=0;b<3;b++){
-  const b0=a0+b*st+1,b1=a0+(b+1)*st-1,sh=z=>P(b0,b1,2,42,z,z+2,M.white);
-  sh(238);
-  if(b==1){P(b0+1.5,b1-1.5,29,31,199,201,M.chrome);
-   for(let p=b0+6,i=0;p+2.5<=b1-5;p+=6,i++)P(p,p+2.5,10,52,105,195,cl[i%6])}
-  else (b==0?[36,76,116,156]:[30,60,90,130,170]).forEach((z,i)=>{sh(z);
-   if((i+b)%2==0){P(b0+6,b0+42,8,34,z+2,z+12,fd[(i+b)%4]);if(b1-b0>90)P(b1-42,b1-6,8,34,z+2,z+11,fd[(i+b+1)%4])}})}}
-// cabina di sinistra: parete a doghe bianche + mensole fluttuanti
-function leftWardrobe(){
+// kit di elementi in stile mensole bianche (usato da entrambe le pareti)
+function kit(Lb){
  const WL=mat(0xf8f7f4),GR=mat(0xdcd9d3),RB=mat(0xc9c9cc,{metalness:.7,roughness:.3});
- const Lb=(p0,p1,d0,d1,z0,z1,m)=>box(d0,p0,z0,d1,p1,z1,m);
  const sh=(p0,p1,z)=>{Lb(p0,p1,2,42,z,z+2.5,WL);[p0+5,p1-7].forEach(p=>{Lb(p,p+2,2,4,z-12,z,RB);Lb(p,p+2,2,32,z-2,z,RB)})};
  const fold=(p0,z,cs)=>cs.forEach((c,i)=>Lb(p0,p0+32,6,34,z+i*6,z+i*6+5.5,mat(c)));
  const bask=(p0,w,z,c)=>{Lb(p0,p0+w,5,38,z,z+24,mat(c));Lb(p0+w/2-7,p0+w/2+7,38,38.8,z+15,z+19,M.dark)};
@@ -102,22 +95,24 @@ function leftWardrobe(){
  const shoe=(p,z,c)=>Lb(p,p+9,8,30,z,z+8,mat(c));
  const boot=(p,z,c)=>{shoe(p,z,c);Lb(p,p+9,8,18,z+8,z+22,mat(c))};
  const bag=(p,z,c)=>{const m=mat(c);Lb(p,p+26,10,28,z,z+17,m);Lb(p+6,p+7.5,14,24,z+17,z+25,m);Lb(p+18.5,p+20,14,24,z+17,z+25,m);Lb(p+6,p+20,14,24,z+25,z+26.5,m)};
+ return {WL,GR,RB,sh,fold,bask,hat,shoe,boot,bag}}
+const gm=[0xe9e5dd,0x8a8f7f,0xc9a27e,0x6e6a62,0xf2eee6,0xb89572,0x9aa28f,0xd8c3a5];
+// cabina di sinistra: parete a doghe bianche + mensole fluttuanti
+function leftWardrobe(){
+ const Lb=(p0,p1,d0,d1,z0,z1,m)=>box(d0,p0,z0,d1,p1,z1,m);
+ const {WL,GR,RB,sh,fold,bask,hat,shoe,boot,bag}=kit(Lb);
  Lb(60,375,0,2,0,240,WL);
  for(let z=14;z<238;z+=14)Lb(60,375,2,2.5,z,z+.8,GR);
- // vano A: capi piegati e cappelli
  [40,80,120].forEach((z,i)=>{sh(62,163,z);
   fold(66,z+2.5,[[0x5f7897,0x6f89a6,0x4d6585],[0xd8c9b0,0x9a958c,0xefe9df],[0x6a6f78,0xc7b8a0,0x8793a6]][i]);
   fold(104,z+2.5,[[0xd8c9b0,0x8f8a82,0xefe9df],[0x5f7897,0x4d6585,0x6f89a6],[0xefe9df,0x5f7897,0xd8c9b0]][i])});
  sh(62,163,160);hat(85,162.5,0xa9795a);hat(138,162.5,0xc2a98a);
  sh(62,163,215);bask(65,45,217.5,0xc9bfae);bask(114,45,217.5,0xd2c8b8);
- // vano B: asta con capi appesi + scarpe
  sh(165,270,215);bask(168,45,217.5,0xc9bfae);hat(245,217.5,0x9a7b63);
  Lb(165,270,27,29,198.5,200.5,RB);Lb(165,167,2,29,198,201,RB);Lb(268,270,2,29,198,201,RB);
- const gm=[0xe9e5dd,0x8a8f7f,0xc9a27e,0x6e6a62,0xf2eee6,0xb89572,0x9aa28f,0xd8c3a5];
  for(let i=0,p=170;p<266;i++,p+=6.5){const len=[110,128,98,134,104,122,92,118][i%8];Lb(p,p+3,10,46,198-len,198,mat(gm[i%8]))}
  sh(165,270,35);
  [[168,0xf2f0ea],[180,0xf2f0ea],[196,0xf2f0ea],[208,0xf2f0ea],[224,0xa9795a],[236,0xa9795a],[252,0xd5b790],[262,0xd5b790]].forEach(s=>shoe(s[0],37.5,s[1]));
- // vano C: stivali, scarpe, borse
  [[18,0x7a4a2e,0xd5b790,0x3d3d3f],[48,0xc9a27e,0x8a8f7f,0x5a3a28]].forEach((r,j)=>{sh(272,373,r[0]);
   for(let k=0;k<7;k++){const c=[r[1],r[1],r[2],r[2],r[3],r[3],r[1]][k];(j==0?boot:shoe)(276+k*14,r[0]+2.5,c)}});
  sh(272,373,95);bag(276,97.5,0xd9b8a3);bag(308,97.5,0x3e3a3a);bag(340,97.5,0xb88a63);
@@ -125,8 +120,31 @@ function leftWardrobe(){
  sh(272,373,175);fold(276,177.5,[0xefe9df,0x5f7897,0xd8c9b0]);fold(312,177.5,[0x8a8f7f,0xefe9df,0x4d6585]);
  sh(272,373,215);bask(275,45,217.5,0xc9bfae);bask(323,45,217.5,0xd2c8b8);
 }
-const gl=new THREE.Group();cur=gl;leftWardrobe();sc.add(gl);gl.rotation.y=-Math.atan2(7.5,375);cur=sc;shelves('B',0,224);
-cyl(88,205,20,42,mat(0x2e2e31));cyl(66,352,15,50,mat(0xd8ccb6));
+// parete lato porta d’ingresso: stesso stile (x 0-224)
+function wardrobeB(){
+ const Lb=(p0,p1,d0,d1,z0,z1,m)=>box(p0,d0,z0,p1,d1,z1,m);
+ const {WL,GR,RB,sh,fold,bask,hat,shoe,boot,bag}=kit(Lb);
+ Lb(0,224,0,2,0,240,WL);
+ for(let z=14;z<238;z+=14)Lb(0,224,2,2.5,z,z+.8,GR);
+ [40,80,120].forEach((z,i)=>{sh(2,76,z);
+  fold(6,z+2.5,[[0x5f7897,0x6f89a6,0x4d6585],[0xd8c9b0,0x9a958c,0xefe9df],[0x6a6f78,0xc7b8a0,0x8793a6]][i]);
+  fold(40,z+2.5,[[0xd8c9b0,0x8f8a82,0xefe9df],[0x5f7897,0x4d6585,0x6f89a6],[0xefe9df,0x5f7897,0xd8c9b0]][i])});
+ sh(2,76,160);hat(22,162.5,0xa9795a);hat(54,162.5,0xc2a98a);
+ sh(2,76,215);bask(5,34,217.5,0xc9bfae);bask(41,34,217.5,0xd2c8b8);
+ sh(78,148,215);bask(80,34,217.5,0xc9bfae);hat(133,217.5,0x9a7b63);
+ Lb(76,150,27,29,198.5,200.5,RB);Lb(76,78,2,29,198,201,RB);Lb(148,150,2,29,198,201,RB);
+ for(let i=0,p=81;p<146;i++,p+=6.5){const len=[110,128,98,134,104,122,92,118][i%8];Lb(p,p+3,10,46,198-len,198,mat(gm[(i+3)%8]))}
+ sh(78,148,35);
+ [[80,0xf2f0ea],[92,0xf2f0ea],[106,0xa9795a],[118,0xa9795a],[132,0xd5b790]].forEach(s=>shoe(s[0],37.5,s[1]));
+ [[18,0x7a4a2e,0xd5b790,0x3d3d3f],[48,0xc9a27e,0x8a8f7f,0x5a3a28]].forEach((r,j)=>{sh(152,222,r[0]);
+  for(let k=0;k<5;k++){const c=[r[1],r[1],r[2],r[2],r[3]][k];(j==0?boot:shoe)(154+k*14,r[0]+2.5,c)}});
+ sh(152,222,95);bag(154,97.5,0xd9b8a3);bag(186,97.5,0x3e3a3a);
+ sh(152,222,135);bag(154,137.5,0xc9a27e);bag(186,137.5,0x6b4a35);
+ sh(152,222,175);fold(154,177.5,[0xefe9df,0x5f7897,0xd8c9b0]);fold(188,177.5,[0x8a8f7f,0xefe9df,0x4d6585]);
+ sh(152,222,215);bask(154,34,217.5,0xc9bfae);bask(190,30,217.5,0xd2c8b8);
+}
+const gl=new THREE.Group();cur=gl;leftWardrobe();sc.add(gl);gl.rotation.y=-Math.atan2(7.5,375);cur=sc;wardrobeB();
+cyl(88,205,20,42,mat(0x2e2e31));
 // camera orbitale
 const tg=new THREE.Vector3(2.05,.9,-1.9);let th=-.55,ph=.95,rd=9.5;
 function upd(){cam.position.set(tg.x+rd*Math.sin(ph)*Math.sin(th),tg.y+rd*Math.cos(ph),tg.z+rd*Math.sin(ph)*Math.cos(th));cam.lookAt(tg)}
