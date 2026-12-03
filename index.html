@@ -27,7 +27,7 @@ const sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,1,0.1,60);
 sc.add(new THREE.HemisphereLight(0xffffff,0xb8aa98,0.95));
 const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(3,8,2);sc.add(dl);
 const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}));
-const M={wall:mat(0xf5f5f2,{transparent:true,opacity:.2,depthWrite:false}),floor:mat(0xd4b68c),div:mat(0xfafafa),oak:mat(0xc4a073),dark:mat(0x3e3e42),
+const M={wall:mat(0xfafafa,{transparent:true,opacity:.2,depthWrite:false}),floor:mat(0xd4b68c),div:mat(0xfafafa),oak:mat(0xc4a073),dark:mat(0x3e3e42),
 beige:mat(0xd6cdbe),sage:mat(0x7a826c),sbase:mat(0x464648),glass:mat(0xafcde4,{transparent:true,opacity:.35}),frame:mat(0xfafafa),
 wood:mat(0xdeb887),white:mat(0xf2f2f0),chrome:mat(0xaaaab0,{metalness:.6,roughness:.3})};
 const cl=[0xc4bEb4,0x787d69,0xa87850,0xdcd7cd,0x5f5f64,0x968c7d].map(c=>mat(c));
@@ -73,7 +73,11 @@ poly([at(-40,2),at(40,2),at(40,-2),at(-40,-2)],0,210,M.oak); // porta 80 x 210
 box(338.5,85,0,418.5,245,20,M.sbase);box(338.5,85,20,418.5,97,60,M.sage);box(338.5,233,20,418.5,245,60,M.sage);
 box(406.5,97,20,418.5,233,85,M.sage);box(338.5,97,20,406.5,233,45,M.sage);
 // armadio angolare (forma della pianta, 240 cm)
-poly([[298.5,375],[418.5,375],[418.5,255],[338.5,255],[298.5,315]],0,240,M.beige);
+poly([[298.5,375],[418.5,375],[418.5,255],[358.5,255],[298.5,315]],0,240,M.beige);
+const dM=mat(0xe2dacc),A0=[298.5,315],Q=(s,t)=>[A0[0]+0.70710678*s-0.70710678*t,A0[1]-0.70710678*s-0.70710678*t];
+poly([Q(0,0),Q(41.4,0),Q(41.4,1.8),Q(0,1.8)],10,240,dM);
+poly([Q(41.4,0),Q(43.45,0),Q(43.45,1.8),Q(41.4,1.8)],15,225,M.dark);
+poly([Q(43.45,0),Q(84.85,0),Q(84.85,1.8),Q(43.45,1.8)],10,240,dM);
 // scaffali di design
 function shelves(w,a0,a1){
  const st=(a1-a0)/3;
