@@ -16,7 +16,7 @@ button{background:var(--btn);color:var(--fg);border:1px solid #8885;border-radiu
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="t">Trascina per ruotare · pizzica o scorri per lo zoom · tocca il divano per aprirlo/chiuderlo</div>
+<div id="t">Trascina per ruotare · pizzica o scorri per lo zoom · tocca divano, porte, ante e finestra per aprirli/chiuderli</div>
 <div id="ui"><button id="b1">Pareti trasparenti</button><button id="b2">Vista dall’alto</button><button id="b3">Vista d’insieme</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -39,6 +39,13 @@ function poly(pts,z0,z1,m){
  const g=new THREE.ExtrudeGeometry(sh,{depth:(z1-z0)*S,bevelEnabled:false});
  g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);o.position.y=z0*S;cur.add(o);return o}
 function cyl(x,y,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r*S,r*S,h*S,32),m);o.position.set(x*S,h/2*S,-y*S);cur.add(o);return o}
+// elementi interattivi: un tocco apre, un secondo tocco chiude
+const hot=[],items=[];
+function newItem(apply){const it={t:0,target:0,apply,toggle(){it.target=it.target?0:1}};items.push(it);return it}
+function reg(it,o){o.userData.item=it;hot.push(o);return o}
+function hinge(hx,hy){const g=new THREE.Group();g.position.set(hx*S,0,-hy*S);g.userData={hx,hy};sc.add(g);return g}
+function boxIn(g,it,x0,y0,z0,x1,y1,z1,m){const prev=cur;cur=g;const o=box(x0,y0,z0,x1,y1,z1,m);cur=prev;o.position.x-=g.userData.hx*S;o.position.z+=g.userData.hy*S;return reg(it,o)}
+function polyIn(g,it,pts,z0,z1,m){const prev=cur;cur=g;const o=poly(pts,z0,z1,m);cur=prev;o.position.x-=g.userData.hx*S;o.position.z+=g.userData.hy*S;return reg(it,o)}
 // pavimento e muri (misure interne 411 x 375, spessore 8,5 verso l’esterno)
 poly([[-8.5,-8.5],[427,-8.5],[427,383.5],[-1,383.5]],-2,0,M.floor);
 const H=270;
@@ -46,12 +53,21 @@ walls.push(poly([[-8.5,0],[0,0],[7.5,375],[-1,375]],0,H,M.wall));
 [[-8.5,-8.5,0,330,0,H],[330,-8.5,210,410,0,H],[410,-8.5,0,427,0,H],[418.5,0,0,427,375,H],
  [-1,375,0,79.5,383.5,H],[228,375,0,427,383.5,H],[79.5,375,0,228,383.5,80],[79.5,375,220,228,383.5,H]]
  .forEach(a=>box(a[0],a[1],a[2],a[3],a[4],a[5],M.wall,true));
-// finestra 148,5 x 140, da 80 cm
+// finestra 148,5 x 140, da 80 cm: telaio fisso + 2 ante a battente che si aprono verso l’esterno
 box(79.5,377,80,228,383,84,M.frame);box(79.5,377,216,228,383,220,M.frame);
 box(79.5,377,84,83.5,383,216,M.frame);box(224,377,84,228,383,216,M.frame);
-box(83.5,379.5,84,224,380.5,216,M.glass);
-// porta d’ingresso 80 x 210
-box(330,-6,0,410,-2,210,M.oak);box(402,-2,95,404,0,107,M.dark);box(402,-8,95,404,-6,107,M.dark);
+const win=newItem(t=>{w1.rotation.y=Math.PI/2*t;w2.rotation.y=-Math.PI/2*t});
+const w1=hinge(83.5,380),w2=hinge(224,380);
+function sash(g,xa,xb,hx){
+ boxIn(g,win,xa,378.5,213,xb,381.5,216,M.frame);boxIn(g,win,xa,378.5,84,xb,381.5,87,M.frame);
+ boxIn(g,win,xa,378.5,87,xa+3,381.5,213,M.frame);boxIn(g,win,xb-3,378.5,87,xb,381.5,213,M.frame);
+ boxIn(g,win,xa+3,379.5,87,xb-3,380.5,213,M.glass);
+ boxIn(g,win,hx,376.5,140,hx+3,378.5,150,M.chrome)}
+sash(w1,83.5,153.75,145.75);sash(w2,153.75,224,158.75);
+// porta d’ingresso 80 x 210: si apre a 90° verso l’interno
+const door=newItem(t=>{dg.rotation.y=-Math.PI/2*t});
+const dg=hinge(410,-4);
+boxIn(dg,door,330,-6,0,410,-2,210,M.oak);boxIn(dg,door,402,-2,95,404,0,107,M.dark);boxIn(dg,door,402,-8,95,404,-6,107,M.dark);
 // divisorio (spessore 12)
 const P=[[73.5,375],[73.5,295],[230,60],[230,0]],h=6;
 const un=(x,y)=>{const l=Math.hypot(x,y);return[x/l,y/l]};
@@ -62,39 +78,50 @@ of.push([nr[2][0]*h,nr[2][1]*h]);
 const Lp=P.map((p,i)=>[p[0]+of[i][0],p[1]+of[i][1]]),Rp=P.map((p,i)=>[p[0]-of[i][0],p[1]-of[i][1]]);
 const u=dr[1],n=nr[1],Mid=[(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2];
 const at=(s,t)=>[Mid[0]+u[0]*s+n[0]*t,Mid[1]+u[1]*s+n[1]*t];
-// tratto verticale (lato finestra) con porta a 2 ante di design
+// tratto verticale (lato finestra): telaio fisso + 2 ante di design che si aprono verso la stanza
 box(67.5,365,0,79.5,375,H,M.div);box(67.5,295,0,79.5,305,H,M.div);box(67.5,305,210,79.5,365,H,M.div);
 const brass=mat(0xb8955a,{metalness:.8,roughness:.3}),rib=mat(0xa5805a);
-box(72,305.5,0,75,335,208,M.oak);box(72,335.5,0,75,364.5,208,M.oak);
-for(let y=308;y<333;y+=3){box(71.2,y,6,72,y+1.8,202,rib);box(75,y,6,75.8,y+1.8,202,rib)}
-for(let y=338;y<363;y+=3){box(71.2,y,6,72,y+1.8,202,rib);box(75,y,6,75.8,y+1.8,202,rib)}
-box(71.5,305,0,75.5,306,210,M.dark);box(71.5,364,0,75.5,365,210,M.dark);box(71.5,334.8,0,75.5,336.2,210,M.dark);box(71.5,305,208,75.5,365,210.5,M.dark);
-box(69.5,330.5,80,71.2,331.8,130,brass);box(69.5,339.2,80,71.2,340.5,130,brass);
-box(75.8,330.5,80,77.5,331.8,130,brass);box(75.8,339.2,80,77.5,340.5,130,brass);
+box(71.5,305,0,75.5,306,210,M.dark);box(71.5,364,0,75.5,365,210,M.dark);box(71.5,305,208,75.5,365,210.5,M.dark);
+const ante=newItem(t=>{a1.rotation.y=-Math.PI/2*t;a2.rotation.y=Math.PI/2*t});
+const a1=hinge(73.5,305.5),a2=hinge(73.5,364.5);
+boxIn(a1,ante,72,305.5,0,75,335,208,M.oak);boxIn(a2,ante,72,335.5,0,75,364.5,208,M.oak);
+for(let y=308;y<333;y+=3){boxIn(a1,ante,71.2,y,6,72,y+1.8,202,rib);boxIn(a1,ante,75,y,6,75.8,y+1.8,202,rib)}
+for(let y=338;y<363;y+=3){boxIn(a2,ante,71.2,y,6,72,y+1.8,202,rib);boxIn(a2,ante,75,y,6,75.8,y+1.8,202,rib)}
+boxIn(a1,ante,71.5,334.8,0,75.5,336.2,208,M.dark);
+boxIn(a1,ante,69.5,330.5,80,71.2,331.8,130,brass);boxIn(a1,ante,75.8,330.5,80,77.5,331.8,130,brass);
+boxIn(a2,ante,69.5,339.2,80,71.2,340.5,130,brass);boxIn(a2,ante,75.8,339.2,80,77.5,340.5,130,brass);
 poly([Lp[1],at(-40,h),at(-40,-h),Rp[1]],0,H,M.div);
 poly([at(-40,h),at(40,h),at(40,-h),at(-40,-h)],210,H,M.div);
 poly([at(40,h),Lp[2],Rp[2],at(40,-h)],0,H,M.div);
 poly([Lp[2],Lp[3],Rp[3],Rp[2]],0,H,M.div);
-poly([at(-40,2),at(40,2),at(40,-2),at(-40,-2)],0,210,M.oak); // porta 80 x 210
+// porta 80 x 210 sulla diagonale: scorrevole verso la cabina di sinistra
+const sg=new THREE.Group();sc.add(sg);
+const slide=newItem(t=>{const k=Math.min(1,t*4),sl=Math.max(0,(t-.25)/.75);const ox=u[0]*(-80)*sl+n[0]*(-9)*k,oy=u[1]*(-80)*sl+n[1]*(-9)*k;sg.position.set(ox*S,0,-oy*S)});
+function polySg(pts,z0,z1,m){const prev=cur;cur=sg;const o=poly(pts,z0,z1,m);cur=prev;return reg(slide,o)}
+polySg([at(-40,2),at(40,2),at(40,-2),at(-40,-2)],0,210,M.oak);
+polySg([at(-36,2),at(-33,2),at(-33,3.8),at(-36,3.8)],95,115,M.dark);
+polySg([at(-36,-2),at(-33,-2),at(-33,-3.8),at(-36,-3.8)],95,115,M.dark);
+poly([at(-125,-10),at(45,-10),at(45,-8),at(-125,-8)],211,214,M.dark);
 // divano letto 160 x 80 x 85 (aperto: 195 cm dalla parete)
-const sofaMeshes=[];
-function sofaPart(x0,y0,z0,x1,y1,z1,m){const o=box(x0,y0,z0,x1,y1,z1,m);sofaMeshes.push(o);return o}
-function stretchPart(x0,y0,z0,x1,y1,z1,m,pivot){const g=new THREE.Group();g.position.x=pivot*S;sc.add(g);const prev=cur;cur=g;const o=box(x0,y0,z0,x1,y1,z1,m);o.position.x-=pivot*S;cur=prev;sofaMeshes.push(o);return g}
+const sofa=newItem(t=>applyBed(t));
+function sofaPart(x0,y0,z0,x1,y1,z1,m){return reg(sofa,box(x0,y0,z0,x1,y1,z1,m))}
+function stretchPart(x0,y0,z0,x1,y1,z1,m,pivot){const g=new THREE.Group();g.position.x=pivot*S;sc.add(g);const prev=cur;cur=g;const o=box(x0,y0,z0,x1,y1,z1,m);o.position.x-=pivot*S;cur=prev;reg(sofa,o);return g}
 sofaPart(338.5,85,0,418.5,245,14,M.sbase);
 const slab=stretchPart(338.5,85,14,418.5,245,20,M.sbase,418.5);
 sofaPart(338.5,85,20,418.5,97,60,M.sage);sofaPart(338.5,233,20,418.5,245,60,M.sage);
 sofaPart(406.5,97,20,418.5,233,85,M.sage);
 const seat=stretchPart(338.5,97,20,406.5,233,45,M.sage,406.5);
 const legs=[sofaPart(338.5,99,0,341.5,102,14,M.dark),sofaPart(338.5,228,0,341.5,231,14,M.dark)];
-let bedT=0,bedTarget=0;
-function applyBed(){const s1=1+1.4375*bedT;slab.scale.x=s1;seat.scale.x=1+1.6912*bedT;const xf=418.5-80*s1;legs.forEach(l=>{l.position.x=(xf+2)*S})}
-function toggleBed(){bedTarget=bedTarget?0:1}
-// armadio angolare (forma della pianta, 240 cm)
+function applyBed(t){const s1=1+1.4375*t;slab.scale.x=s1;seat.scale.x=1+1.6912*t;const xf=418.5-80*s1;legs.forEach(l=>{l.position.x=(xf+2)*S})}
+// armadio angolare (forma della pianta, 240 cm) con 2 ante apribili
 poly([[298.5,375],[418.5,375],[418.5,255],[358.5,255],[298.5,315]],0,240,M.beige);
 const dM=mat(0xe2dacc),A0=[298.5,315],Q=(s,t)=>[A0[0]+0.70710678*s-0.70710678*t,A0[1]-0.70710678*s-0.70710678*t];
-poly([Q(0,0),Q(41.4,0),Q(41.4,1.8),Q(0,1.8)],10,240,dM);
-poly([Q(41.4,0),Q(43.45,0),Q(43.45,1.8),Q(41.4,1.8)],15,225,M.dark);
-poly([Q(43.45,0),Q(84.85,0),Q(84.85,1.8),Q(43.45,1.8)],10,240,dM);
+poly([Q(0,0),Q(84.85,0),Q(84.85,0.3),Q(0,0.3)],10,240,mat(0xb4aa98));
+const cw=newItem(t=>{cl1.rotation.y=-Math.PI/2*t;cr1.rotation.y=Math.PI/3*t});
+const cl1=hinge(298.5,315),cr1=hinge(358.5,255);
+polyIn(cl1,cw,[Q(0,0),Q(41.4,0),Q(41.4,1.8),Q(0,1.8)],10,240,dM);
+polyIn(cl1,cw,[Q(41.4,0),Q(43.45,0),Q(43.45,1.8),Q(41.4,1.8)],15,225,M.dark);
+polyIn(cr1,cw,[Q(43.45,0),Q(84.85,0),Q(84.85,1.8),Q(43.45,1.8)],10,240,dM);
 // kit di elementi in stile mensole bianche (usato da entrambe le pareti)
 function kit(Lb){
  const WL=mat(0xf8f7f4),GR=mat(0xdcd9d3),RB=mat(0xc9c9cc,{metalness:.7,roughness:.3});
@@ -166,18 +193,18 @@ cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId))return;const o=pt.
  pt.set(e.pointerId,[e.clientX,e.clientY]);
  if(pt.size==2){const a=[...pt.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)rd=Math.min(18,Math.max(2,rd*pd/d));pd=d}else pd=0;upd()});
 cv.addEventListener('wheel',e=>{e.preventDefault();rd=Math.min(18,Math.max(2,rd*(1+e.deltaY*.001)));upd()},{passive:false});
-// tap sul divano: apre/chiude il letto
+// tap su un elemento apribile: apre/chiude
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let dp=null,multi=false;
 cv.addEventListener('pointerdown',e=>{multi=pt.size>1;dp=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!dp)return;const moved=Math.hypot(e.clientX-dp[0],e.clientY-dp[1]);dp=null;if(moved>6||multi)return;
  const r=cv.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
- ray.setFromCamera(mouse,cam);if(ray.intersectObjects(sofaMeshes,false).length)toggleBed()});
+ ray.setFromCamera(mouse,cam);const hit=ray.intersectObjects(hot,false);if(hit.length)hit[0].object.userData.item.toggle()});
 let solid=true;
 b1.onclick=()=>{solid=!solid;M.wall.opacity=solid?1:.2;M.wall.transparent=!solid;M.wall.depthWrite=solid;M.wall.needsUpdate=true;b1.textContent=solid?'Pareti trasparenti':'Pareti piene'};
 b2.onclick=()=>{ph=.12;th=0;rd=8;upd()};b3.onclick=()=>{ph=.95;th=-.55;rd=9.5;upd()};
 function rs(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',rs);rs();upd();applyBed();
-(function loop(){bedT+=(bedTarget-bedT)*.12;if(Math.abs(bedTarget-bedT)<.002)bedT=bedTarget;applyBed();R.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#eceae6');R.render(sc,cam);requestAnimationFrame(loop)})();
+addEventListener('resize',rs);rs();upd();items.forEach(it=>it.apply(0));
+(function loop(){items.forEach(it=>{it.t+=(it.target-it.t)*.12;if(Math.abs(it.target-it.t)<.002)it.t=it.target;it.apply(it.t)});R.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#eceae6');R.render(sc,cam);requestAnimationFrame(loop)})();
 </script>
 </body>
 </html>
