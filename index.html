@@ -53,10 +53,10 @@ walls.push(poly([[-8.5,0],[0,0],[7.5,375],[-1,375]],0,H,M.wall));
 [[-8.5,-8.5,0,330,0,H],[330,-8.5,210,410,0,H],[410,-8.5,0,427,0,H],[418.5,0,0,427,375,H],
  [-1,375,0,79.5,383.5,H],[228,375,0,427,383.5,H],[79.5,375,0,228,383.5,80],[79.5,375,220,228,383.5,H]]
  .forEach(a=>box(a[0],a[1],a[2],a[3],a[4],a[5],M.wall,true));
-// finestra 148,5 x 140, da 80 cm: telaio fisso + 2 ante a battente che si aprono verso l’esterno
+// finestra 148,5 x 140, da 80 cm: telaio fisso + 2 ante a battente che si aprono verso l’interno
 box(79.5,377,80,228,383,84,M.frame);box(79.5,377,216,228,383,220,M.frame);
 box(79.5,377,84,83.5,383,216,M.frame);box(224,377,84,228,383,216,M.frame);
-const win=newItem(t=>{w1.rotation.y=Math.PI/2*t;w2.rotation.y=-Math.PI/2*t});
+const win=newItem(t=>{w1.rotation.y=-Math.PI/2*t;w2.rotation.y=Math.PI/2*t});
 const w1=hinge(83.5,380),w2=hinge(224,380);
 function sash(g,xa,xb,hx){
  boxIn(g,win,xa,378.5,213,xb,381.5,216,M.frame);boxIn(g,win,xa,378.5,84,xb,381.5,87,M.frame);
