@@ -17,7 +17,7 @@ button{background:var(--btn);color:var(--fg);border:1px solid #8885;border-radiu
 <body>
 <canvas id="c"></canvas>
 <div id="t">Trascina per ruotare · pizzica o scorri per lo zoom · tocca divano, porte, ante e finestra per aprirli/chiuderli</div>
-<div id="ui"><button id="b1">Pareti trasparenti</button><button id="b2">Vista dall’alto</button><button id="b3">Vista d’insieme</button></div>
+<div id="ui"><button id="b1">Pareti trasparenti</button><button id="b2">Vista dall’alto</button><button id="b3">Vista d’insieme</button><button id="b4">Mostra misure</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const S=0.01, cv=document.getElementById('c');
@@ -205,6 +205,43 @@ function wardrobeB(){
 }
 const gl=new THREE.Group();cur=gl;leftWardrobe();sc.add(gl);gl.rotation.y=-Math.atan2(7.5,375);cur=sc;wardrobeB();
 cyl(88,205,20,42,mat(0x2e2e31));
+// quote: linee di misura con cartellini (visibili anche attraverso i muri)
+const dimG=new THREE.Group();dimG.visible=false;sc.add(dimG);
+const v3=p=>new THREE.Vector3(p[0]*S,p[2]*S,-p[1]*S);
+const lm=new THREE.LineBasicMaterial({color:0xe0245e,depthTest:false,transparent:true});
+function label(txt){const c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 30px system-ui,sans-serif';const w=Math.ceil(x.measureText(txt).width)+28;c.width=w;c.height=64;
+ x.font='bold 30px system-ui,sans-serif';x.fillStyle='#fff';x.strokeStyle='#e0245e';x.lineWidth=4;const r=14;
+ x.beginPath();x.moveTo(r,3);x.arcTo(w-3,3,w-3,61,r);x.arcTo(w-3,61,3,61,r);x.arcTo(3,61,3,3,r);x.arcTo(3,3,w-3,3,r);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#222';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,33);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(w*0.0034,64*0.0034,1);s.renderOrder=999;return s}
+function D(a,b,txt){const A=v3(a),B=v3(b);const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([A,B]),lm);l.renderOrder=998;dimG.add(l);
+ const d=B.clone().sub(A).normalize();let p=new THREE.Vector3().crossVectors(d,new THREE.Vector3(0,1,0));if(p.length()<.1)p=new THREE.Vector3().crossVectors(d,new THREE.Vector3(1,0,0));p.normalize().multiplyScalar(.05);
+ [A,B].forEach(e=>{const t=new THREE.Line(new THREE.BufferGeometry().setFromPoints([e.clone().sub(p),e.clone().add(p)]),lm);t.renderOrder=998;dimG.add(t)});
+ const s=label(txt);s.position.copy(A.clone().add(B).multiplyScalar(.5));dimG.add(s)}
+const q3=(s,t,z)=>[...Q(s,t),z],a3=(s,t,z)=>[...at(s,t),z];
+// stanza
+D([7.5,392,0],[418.5,392,0],'411 cm');D([436,0,0],[436,375,0],'375 cm');D([436,-10,0],[436,-10,270],'270 cm');
+// finestra
+D([79.5,390,222],[228,390,222],'148,5 cm');D([76,390,80],[76,390,220],'140 cm');D([232,390,0],[232,390,80],'80 cm');D([0,390,225],[79.5,390,225],'79,5 cm');
+// porta d’ingresso
+D([330,-16,214],[410,-16,214],'80 cm');D([326,-16,0],[326,-16,210],'210 cm');
+// cabina di sinistra
+D([-14,60,248],[-14,375,248],'315 cm');D([-14,56,0],[-14,56,240],'240 cm');D([2,52,244],[44,52,244],'42 cm');
+// parete lato porta
+D([0,-16,248],[224,-16,248],'224 cm');D([6,2,246],[6,44,246],'42 cm');
+// divisorio e ante di design
+D([60,295,235],[60,375,235],'80 cm');D([66,305,216],[66,365,216],'60 cm (2 ante da 30)');D([62,300,0],[62,300,210],'210 cm');D([67.5,288,0],[79.5,288,0],'12 cm');
+D([61.9,287.2,222],[218.4,52.2,222],'282 cm');D([244,0,222],[244,60,222],'60 cm');
+// porta scorrevole
+D(a3(-40,-16,216),a3(40,-16,216),'80 cm');D(a3(-46,-16,0),a3(-46,-16,210),'210 cm');
+// divano
+D([330,85,0],[330,245,0],'160 cm');D([338.5,78,0],[418.5,78,0],'80 cm');D([338,250,0],[338,250,85],'85 cm');D([223.5,70,0],[418.5,70,0],'195 cm (aperto)');
+// armadio angolare
+D([298.5,380,245],[418.5,380,245],'120 cm');D([426,255,245],[426,375,245],'120 cm');
+D(q3(0,14,248),q3(84.85,14,248),'84,85 cm (apertura)');D(q3(-6,8,0),q3(-6,8,240),'240 cm');D(q3(0,26,230),q3(41.4,26,230),'41,4 cm');
+// pouf
+D([68,205,44],[108,205,44],'Ø 40 cm');
+b4.onclick=()=>{dimG.visible=!dimG.visible;b4.textContent=dimG.visible?'Nascondi misure':'Mostra misure'};
 // camera orbitale
 const tg=new THREE.Vector3(2.05,.9,-1.9);let th=-.55,ph=.95,rd=9.5;
 function upd(){cam.position.set(tg.x+rd*Math.sin(ph)*Math.sin(th),tg.y+rd*Math.cos(ph),tg.z+rd*Math.sin(ph)*Math.cos(th));cam.lookAt(tg)}
