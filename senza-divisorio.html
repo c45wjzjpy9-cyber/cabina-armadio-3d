@@ -138,34 +138,31 @@ function slats(){
  box(150,0,262,158,252,270,M.div);box(150,246,0,158,252,262,M.div);
 }
 slats();
-// cabina angolare aperta (stile foto): 2 pannelli laterali, cornice, ripiani a L, asta, cassetti, valigia
-function cornerOpen(){
- const pent=[[298.5,375],[418.5,375],[418.5,255],[358.5,255],[298.5,315]];
- const sf=mat(0xf4f2ee),pn=mat(0xdcd6c8),rb=mat(0xcfc8b8),cop=mat(0xb8734f,{metalness:.5,roughness:.4}),rod=mat(0xc9c9cc,{metalness:.7,roughness:.3}),back=mat(0xeee9df);
- poly(pent,236,240,pn);
- box(298.5,315,0,302.5,375,236,pn);box(358.5,255,0,418.5,259,236,pn);
- box(302.5,373,0,416.5,375,236,back);box(416.5,259,0,418.5,373,236,back);
- for(let y=320;y<374;y+=6)box(297.3,y,4,298.5,y+1.2,232,rb);
- for(let x=364;x<418;x+=6)box(x,253.8,4,x+1.2,255,232,rb);
- box(296.3,318,90,298.5,320.5,135,cop);box(360,252.5,90,362.5,255,135,cop);
- [34,64,172,205].forEach(z=>{box(302.5,335,z,416.5,373,z+2.5,sf);box(378.5,259,z,416.5,335,z+2.5,sf)});
- box(302.5,354,164,416.5,356,166,rod);box(396,259,164,398,335,166,rod);
- const gc=[0x8a4a2e,0xc7742f,0x5c3a2a,0xa8623a,0x3b2a26,0x9a5b3a],len=[95,110,70,100,85,105];
- for(let i=0;i<6;i++){const x0=304+i*19;box(x0,352,164-len[i],x0+16,360,163,mat(gc[i]))}
- for(let i=0;i<4;i++){const y0=262+i*19;box(394,y0,164-len[(i+2)%6],402,y0+16,163,mat(gc[(i+3)%6]))}
- const dg2=mat(0xe3e0d9);
- box(303,334,36.5,348,373,48,dg2);box(303,334,49.5,348,373,61.5,dg2);
- box(320,332.5,41,332,334,43,cop);box(320,332.5,54,332,334,56,cop);
- box(352,342,36.5,402,372,58,mat(0xa0432e));box(352,341.5,46,402,342,47,M.dark);box(372,341,55,382,342,58,cop);
- box(352,345,66.5,380,370,78,mat(0xd9743a));box(384,350,66.5,410,370,74,mat(0xb8603a));
- box(384,262,36.5,412,296,60,mat(0x333333,{wireframe:true}));
- box(305,343,207.5,350,370,226,mat(0x8a4a2e));box(358,342,207.5,400,372,228,mat(0xc9b79b));
- box(392,262,207.5,415,298,226,mat(0xc9b79b));box(392,304,207.5,415,330,218,mat(0xa8623a));
- box(356,345,174.5,396,372,181,mat(0x3b3b3e));box(306,345,174.5,340,372,183,mat(0xd9743a));box(394,300,174.5,415,332,184,mat(0xb8603a));
- box(369.5,329.5,215,370.5,330.5,236,mat(0xb8955a,{metalness:.8,roughness:.3}));
- box(364,324,188,376,336,215,mat(0xfff1c8,{emissive:0xffe9b0,emissiveIntensity:.6}));
+// armadio angolare modulare MELMAN (145 x 81 x 180, profondità 40): colonna + vano cappotti + braccio lungo il muro est
+function melman(){
+ const wd=mat(0xa89a82),wd2=mat(0x9b8c74),ni=mat(0x8d7f69),bk=mat(0x232327),rod=mat(0x1c1c20,{metalness:.5,roughness:.4});
+ box(273.5,335,0,313.5,375,87,wd);box(273.5,335,117,313.5,375,180,wd);
+ box(273.5,372,87,313.5,375,117,ni);box(273.5,335,87,275.5,372,117,wd);box(311.5,335,87,313.5,372,117,wd);
+ box(275.5,333.5,4,311.5,335,66,wd2);box(275.5,333.5,67,311.5,335,84,wd2);box(275.5,333.5,119,311.5,335,178,wd2);
+ box(273.5,333,84,313.5,375,87,bk);
+ box(278,332.5,62,308,334,64,bk);box(278,332.5,121,308,334,123,bk);box(285,332.5,74,300,334,76,bk);
+ box(288,350,87,298,360,95,mat(0x8a7a6a));box(285,347,95,301,363,108,mat(0x4a6b3a));box(303,352,87,308,357,94,mat(0xc9a98a));
+ box(313.5,335,176,376.5,375,180,wd);
+ box(376.5,335,8,378.5,375,178,wd2);
+ box(315,354,170,376.5,356,172,rod);
+ [[317,0xb59a78,118],[337,0x7d7d80,112],[357,0x2a2a2d,110]].forEach(c=>box(c[0],350,170-c[2],c[0]+17,360,168,mat(c[1])));
+ box(378.5,294,176,418.5,375,180,wd);
+ box(416.5,296,8,418.5,375,176,wd2);
+ box(378.5,291.5,0,418.5,294,180,wd);
+ box(397,296,171,399,373,173,rod);box(397,296,95,399,373,97,rod);
+ const up=[0xe9e1d2,0xcdb99a,0xb59a78,0x9b9b9d,0x7d7d80],ul=[72,70,74,71,69];
+ for(let i=0;i<5;i++){const y0=298+i*15;box(393,y0,170-ul[i],401,y0+13,169,mat(up[i]))}
+ const lo=[0x7d7d80,0xd8d0c0,0xe9e1d2,0xb98b5a,0x2a2a2d];
+ for(let i=0;i<5;i++){const y0=298+i*15;box(393,y0,94-55,401,y0+13,93,mat(lo[i]))}
+ box(381,296,9,383,373,11,rod);box(412,296,9,414,373,11,rod);
+ for(let i=0;i<6;i++){const y0=300+i*12;box(388,y0,11,402,y0+9,18,mat(i%2?0xe9e1d2:0x2a2a2d))}
 }
-cornerOpen();
+melman();
 // quote: linee di misura con cartellini (visibili anche attraverso i muri)
 const dimG=new THREE.Group();dimG.visible=false;sc.add(dimG);
 const v3=p=>new THREE.Vector3(p[0]*S,p[2]*S,-p[1]*S);
@@ -192,8 +189,8 @@ D([0,-16,248],[150,-16,248],'150 cm');D([6,2,246],[6,44,246],'42 cm');
 D([166,0,0],[166,250,0],'250 cm (divisorio)');D([166,250,0],[166,375,0],'125 cm (passaggio)');D([170,-4,0],[170,-4,270],'270 cm');
 // divano
 D([330,85,0],[330,245,0],'160 cm');D([338.5,78,0],[418.5,78,0],'80 cm');D([338,250,0],[338,250,85],'85 cm');D([223.5,70,0],[418.5,70,0],'195 cm (aperto)');
-// cabina angolare in alto a destra
-D([298.5,380,245],[418.5,380,245],'120 cm');D([426,255,245],[426,375,245],'120 cm');D([291.4,307.9,244],[351.4,247.9,244],'84,85 cm (apertura)');D([290,320,0],[290,320,240],'240 cm');D([300.5,335,230],[300.5,375,230],'40 cm (ripiani)');
+// armadio MELMAN in alto a destra
+D([273.5,382,186],[418.5,382,186],'145 cm');D([428,294,186],[428,375,186],'81 cm');D([268,375,0],[268,375,180],'180 cm');D([378.5,288,184],[418.5,288,184],'40 cm (profondità)');D([273.5,328,184],[313.5,328,184],'40 cm (colonna)');D([313.5,328,176],[376.5,328,176],'63 cm (vano cappotti)');
 // pouf
 D([68,205,44],[108,205,44],'Ø 40 cm');
 b4.onclick=()=>{dimG.visible=!dimG.visible;b4.textContent=dimG.visible?'Nascondi misure':'Mostra misure'};
