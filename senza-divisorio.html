@@ -113,12 +113,12 @@ function leftWardrobe(){
  sh(272,373,175);fold(276,177.5,[0xefe9df,0x5f7897,0xd8c9b0]);fold(312,177.5,[0x8a8f7f,0xefe9df,0x4d6585]);
  sh(272,373,215);bask(275,45,217.5,0xc9bfae);bask(323,45,217.5,0xd2c8b8);
 }
-// parete lato porta d’ingresso: stesso stile (x 0-224)
+// parete lato porta d’ingresso: stesso stile, accorciata (x 0-150)
 function wardrobeB(){
  const Lb=(p0,p1,d0,d1,z0,z1,m)=>box(p0,d0,z0,p1,d1,z1,m);
  const {WL,GR,RB,sh,fold,bask,hat,shoe,boot,bag}=kit(Lb);
- Lb(0,224,0,2,0,240,WL);
- for(let z=14;z<238;z+=14)Lb(0,224,2,2.5,z,z+.8,GR);
+ Lb(0,150,0,2,0,240,WL);
+ for(let z=14;z<238;z+=14)Lb(0,150,2,2.5,z,z+.8,GR);
  [40,80,120].forEach((z,i)=>{sh(2,76,z);
   fold(6,z+2.5,[[0x5f7897,0x6f89a6,0x4d6585],[0xd8c9b0,0x9a958c,0xefe9df],[0x6a6f78,0xc7b8a0,0x8793a6]][i]);
   fold(40,z+2.5,[[0xd8c9b0,0x8f8a82,0xefe9df],[0x5f7897,0x4d6585,0x6f89a6],[0xefe9df,0x5f7897,0xd8c9b0]][i])});
@@ -129,15 +129,15 @@ function wardrobeB(){
  for(let i=0,p=81;p<146;i++,p+=6.5){const len=[110,128,98,134,104,122,92,118][i%8];Lb(p,p+3,10,46,198-len,198,mat(gm[(i+3)%8]))}
  sh(78,148,35);
  [[80,0xf2f0ea],[92,0xf2f0ea],[106,0xa9795a],[118,0xa9795a],[132,0xd5b790]].forEach(s=>shoe(s[0],37.5,s[1]));
- [[18,0x7a4a2e,0xd5b790,0x3d3d3f],[48,0xc9a27e,0x8a8f7f,0x5a3a28]].forEach((r,j)=>{sh(152,222,r[0]);
-  for(let k=0;k<5;k++){const c=[r[1],r[1],r[2],r[2],r[3]][k];(j==0?boot:shoe)(154+k*14,r[0]+2.5,c)}});
- sh(152,222,95);bag(154,97.5,0xd9b8a3);bag(186,97.5,0x3e3a3a);
- sh(152,222,135);bag(154,137.5,0xc9a27e);bag(186,137.5,0x6b4a35);
- sh(152,222,175);fold(154,177.5,[0xefe9df,0x5f7897,0xd8c9b0]);fold(188,177.5,[0x8a8f7f,0xefe9df,0x4d6585]);
- sh(152,222,215);bask(154,34,217.5,0xc9bfae);bask(190,30,217.5,0xd2c8b8);
 }
 const gl=new THREE.Group();cur=gl;leftWardrobe();sc.add(gl);gl.rotation.y=-Math.atan2(7.5,375);cur=sc;wardrobeB();
 cyl(88,205,20,42,mat(0x2e2e31));
+// divisorio a lamelle bianche verticali (x 150-158, dal muro ingresso a y 250)
+function slats(){
+ for(let y=0;y<=245;y+=9)box(150,y,0,158,y+5,262,M.div);
+ box(150,0,262,158,252,270,M.div);box(150,246,0,158,252,262,M.div);
+}
+slats();
 // cabina angolare aperta (stile foto): 2 pannelli laterali, cornice, ripiani a L, asta, cassetti, valigia
 function cornerOpen(){
  const pent=[[298.5,375],[418.5,375],[418.5,255],[358.5,255],[298.5,315]];
@@ -187,8 +187,9 @@ D([79.5,390,222],[228,390,222],'148,5 cm');D([76,390,80],[76,390,220],'140 cm');
 D([330,-16,214],[410,-16,214],'80 cm');D([326,-16,0],[326,-16,210],'210 cm');
 // cabina di sinistra
 D([-14,60,248],[-14,375,248],'315 cm');D([-14,56,0],[-14,56,240],'240 cm');D([2,52,244],[44,52,244],'42 cm');
-// parete lato porta
-D([0,-16,248],[224,-16,248],'224 cm');D([6,2,246],[6,44,246],'42 cm');
+// parete lato porta e divisorio a lamelle
+D([0,-16,248],[150,-16,248],'150 cm');D([6,2,246],[6,44,246],'42 cm');
+D([166,0,0],[166,250,0],'250 cm (divisorio)');D([166,250,0],[166,375,0],'125 cm (passaggio)');D([170,-4,0],[170,-4,270],'270 cm');
 // divano
 D([330,85,0],[330,245,0],'160 cm');D([338.5,78,0],[418.5,78,0],'80 cm');D([338,250,0],[338,250,85],'85 cm');D([223.5,70,0],[418.5,70,0],'195 cm (aperto)');
 // cabina angolare in alto a destra
